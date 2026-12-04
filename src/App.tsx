@@ -1,4 +1,4 @@
-import { KeyboardEvent, useEffect, useState } from 'react';
+import { KeyboardEvent, MouseEvent as ReactMouseEvent, useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -92,6 +92,12 @@ const partyfinderUrl = 'https://app.partyfinder.website/event/1139';
 const whatsappNumber = '2348023152346';
 const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hello! I have a question about iRave 2.0 (The Oblee Edition).')}`;
 
+// DEMO MODE: this site is a showcase. While true, the WhatsApp buttons show a notice instead of
+// opening a real chat, so visitors never message the number above. Set to false before going live.
+const DEMO_MODE = true;
+const whatsappHref = DEMO_MODE ? '#contact' : whatsappUrl;
+const whatsappTarget = DEMO_MODE ? undefined : '_blank';
+
 function WhatsAppIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -147,6 +153,17 @@ function getInitialTheme(): Theme {
 
 function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  const [demoNote, setDemoNote] = useState(false);
+  const onWhatsApp = (event: ReactMouseEvent) => {
+    if (!DEMO_MODE) return;
+    event.preventDefault();
+    setDemoNote(true);
+  };
+  useEffect(() => {
+    if (!demoNote) return;
+    const timer = window.setTimeout(() => setDemoNote(false), 4500);
+    return () => window.clearTimeout(timer);
+  }, [demoNote]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [stage, setStage] = useState<Stage>('main');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -372,7 +389,7 @@ function App() {
         <div className="info-main" data-reveal>
           <div className="info-card location-card"><div className="info-icon"><MapPin size={20} aria-hidden="true" /></div><p className="eyebrow">The address</p><h3>Ibadan North LGA Car Park</h3><p>Opposite Government House, Agodi Gate, Ibadan.</p></div>
           <div className="info-card date-card"><div className="info-icon"><CalendarDays size={20} aria-hidden="true" /></div><p className="eyebrow">The date</p><h3>Saturday<br />12 December</h3><p>Doors open at 8 PM. The party starts at 9 PM, till dawn.</p></div>
-          <div className="info-card contact-card"><div className="info-icon"><Mail size={20} aria-hidden="true" /></div><p className="eyebrow">Enquiries and sponsorship</p><h3>Call the<br />team.</h3><p>+234 802 315 2346<br />+234 706 175 3137</p><a href={whatsappUrl} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a></div>
+          <div className="info-card contact-card"><div className="info-icon"><Mail size={20} aria-hidden="true" /></div><p className="eyebrow">Enquiries and sponsorship</p><h3>Call the<br />team.</h3><p>+234 802 315 2346<br />+234 706 175 3137</p><a href={whatsappHref} target={whatsappTarget} rel="noreferrer" onClick={onWhatsApp}>Chat on WhatsApp <ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a></div>
         </div>
       </section>
 
@@ -402,14 +419,20 @@ function App() {
 
       <a
         className="whatsapp-fab"
-        href={whatsappUrl}
-        target="_blank"
+        href={whatsappHref}
+        target={whatsappTarget}
         rel="noreferrer"
-        aria-label="Chat with the organiser on WhatsApp (opens in a new tab)"
+        onClick={onWhatsApp}
+        aria-label={DEMO_MODE ? 'Chat on WhatsApp (demo)' : 'Chat with the organiser on WhatsApp (opens in a new tab)'}
         title="Chat on WhatsApp"
       >
         <WhatsAppIcon />
       </a>
+      {demoNote && (
+        <div className="demo-toast" role="status" aria-live="polite">
+          Demo site: on a live site this button opens a WhatsApp chat with the organiser.
+        </div>
+      )}
     </main>
   );
 }
